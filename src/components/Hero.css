@@ -1,0 +1,236 @@
+.hero {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 100svh;
+  padding-top: 7rem;
+  padding-bottom: 9rem;
+  overflow: clip;
+  isolation: isolate; /* keeps the dot canvas (z-index: -1) inside the hero */
+}
+
+.hero__content {
+  display: grid;
+  gap: clamp(2.5rem, 7vw, 6rem);
+}
+
+.hero__row {
+  display: flex;
+  align-items: flex-start;
+  gap: clamp(1.5rem, 3vw, 3rem);
+  will-change: transform;
+}
+
+.hero__row--1 {
+  justify-content: space-between;
+}
+
+.hero__row--2 {
+  justify-content: flex-end;
+}
+
+/* Tall condensed display lines. */
+.hero__big {
+  font-family: var(--font-display);
+  font-size: clamp(3.25rem, 0.5rem + 8.6vw, 11.5rem);
+  font-weight: 400;
+  line-height: 0.92;
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.hero__big--accent {
+  color: var(--accent);
+}
+
+/* SplitText word masks: room for apostrophes and the "!" dot. */
+.hero__big > div {
+  padding-block: 0.06em;
+  margin-block: -0.06em;
+}
+
+.hero__text {
+  flex: 0 1 17rem;
+  padding-top: 0.4em;
+  font-size: clamp(0.95rem, 0.85rem + 0.3vw, 1.125rem);
+  line-height: 1.45;
+  /* Softer text colour (not opacity, so the CV button stays solid). */
+  color: color-mix(in srgb, var(--fg) 85%, transparent);
+  text-wrap: pretty;
+}
+
+.hero__row--2 .hero__text {
+  margin-right: auto;
+}
+
+/* Download CV button + "Open to work", on one line. */
+.hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.25rem;
+  margin-top: 1.25rem;
+}
+
+.hero__cv {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.7em 1.15em;
+  overflow: clip;
+  border-radius: 99px;
+  background: var(--fg);
+  color: var(--bg);
+  font-size: var(--fs-small);
+  font-weight: 550;
+  line-height: 1;
+  isolation: isolate;
+}
+
+/* Accent fill rising from below on hover. */
+.hero__cv::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--accent);
+  transform: translateY(101%);
+  transition: transform 0.6s cubic-bezier(0.19, 1, 0.22, 1);
+}
+
+.hero__cv-label {
+  transition: color 0.4s;
+}
+
+.hero__cv-icon {
+  width: 1em;
+  height: 1em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition:
+    transform 0.5s cubic-bezier(0.19, 1, 0.22, 1),
+    color 0.4s;
+}
+
+@media (hover: hover) {
+  .hero__cv:hover::before {
+    transform: translateY(0);
+  }
+  .hero__cv:hover {
+    color: var(--on-accent);
+  }
+  .hero__cv:hover .hero__cv-icon {
+    transform: translateY(2px);
+  }
+}
+
+.hero__status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-size: var(--fs-small);
+  opacity: 0.9;
+}
+
+.hero__dot {
+  position: relative;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: #3ddc84;
+}
+
+.hero__dot::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: inherit;
+  animation: pulse 2s ease-out infinite;
+}
+
+@keyframes pulse {
+  to {
+    transform: scale(3);
+    opacity: 0;
+  }
+}
+
+/* "See my work" with a line that keeps flowing downward. */
+.hero__cue {
+  position: absolute;
+  left: 50%;
+  bottom: clamp(1.5rem, 4vw, 2.5rem);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.9rem;
+  translate: -50% 0;
+  font-family: var(--font-display);
+  font-size: 0.95rem;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+}
+
+.hero__cue-line {
+  position: relative;
+  width: 2px;
+  height: 2.75rem;
+  overflow: clip;
+  background: var(--line);
+}
+
+.hero__cue-line::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--fg);
+  animation: cue 2s cubic-bezier(0.76, 0, 0.24, 1) infinite;
+}
+
+@keyframes cue {
+  0% {
+    transform: translateY(-100%);
+  }
+  50% {
+    transform: translateY(0);
+  }
+  100% {
+    transform: translateY(100%);
+  }
+}
+
+/* Stack rows on narrow screens: big text first, copy beneath. */
+@media (max-width: 860px) {
+  .hero__row {
+    flex-direction: column;
+    gap: 1.25rem;
+  }
+  .hero__row--2 {
+    flex-direction: column-reverse;
+    align-items: flex-end;
+  }
+  .hero__row--2 .hero__text,
+  .hero__row--2 .hero__big {
+    margin-right: 0;
+    text-align: right;
+  }
+  .hero__row--2 .hero__actions {
+    justify-content: flex-end;
+  }
+  .hero__big {
+    font-size: 16vw;
+    white-space: normal;
+  }
+  .hero__text {
+    flex-basis: auto;
+    max-width: 22rem;
+    padding-top: 0;
+  }
+}

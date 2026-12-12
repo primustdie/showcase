@@ -1,0 +1,169 @@
+/* Article typography for content blocks. Text sits in a readable column;
+   images and code use the wider column. */
+.blocks {
+  --text-w: 42rem;
+  --wide-w: 72rem;
+  display: grid;
+  grid-template-columns:
+    [full-start] minmax(0, 1fr)
+    [wide-start] minmax(0, calc((var(--wide-w) - var(--text-w)) / 2))
+    [text-start] min(var(--text-w), 100%) [text-end]
+    minmax(0, calc((var(--wide-w) - var(--text-w)) / 2)) [wide-end]
+    minmax(0, 1fr) [full-end];
+  row-gap: 1.25rem;
+  font-size: clamp(1.0625rem, 1rem + 0.25vw, 1.25rem);
+  line-height: 1.65;
+}
+
+.blocks > * {
+  grid-column: text;
+}
+
+.b-h2 {
+  margin-top: clamp(2.5rem, 5vw, 4rem);
+  font-size: clamp(1.75rem, 1.2rem + 1.8vw, 2.75rem);
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.035em;
+}
+
+.b-h3 {
+  margin-top: 1.5rem;
+  font-size: clamp(1.25rem, 1rem + 0.8vw, 1.625rem);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.b-p {
+  color: color-mix(in srgb, var(--fg) 82%, transparent);
+  text-wrap: pretty;
+}
+
+.b-p strong {
+  color: var(--fg);
+  font-weight: 600;
+}
+
+.blocks code {
+  padding: 0.1em 0.35em;
+  border-radius: 4px;
+  background: var(--bg-soft);
+  font-family: ui-monospace, 'SF Mono', Menlo, monospace;
+  font-size: 0.88em;
+}
+
+.b-list {
+  display: grid;
+  gap: 0.6rem;
+  padding: 0;
+  counter-reset: item;
+}
+
+.b-list li {
+  position: relative;
+  padding-left: 2rem;
+  color: color-mix(in srgb, var(--fg) 82%, transparent);
+}
+
+.b-list li::before {
+  content: '';
+  position: absolute;
+  left: 0.2rem;
+  top: 0.8em;
+  width: 0.8rem;
+  height: 1px;
+  background: var(--accent);
+}
+
+.b-list.is-ordered li {
+  counter-increment: item;
+}
+
+.b-list.is-ordered li::before {
+  content: counter(item, decimal-leading-zero);
+  top: 0.15em;
+  width: auto;
+  height: auto;
+  background: none;
+  color: var(--accent);
+  font-size: 0.8em;
+  font-variant-numeric: tabular-nums;
+}
+
+.b-quote {
+  grid-column: wide;
+  margin-block: clamp(1.5rem, 4vw, 3rem);
+  font-size: clamp(2rem, 1rem + 3.5vw, 4rem);
+  line-height: 1.1;
+  text-wrap: balance;
+}
+
+.b-quote::before {
+  content: '“';
+  color: var(--accent);
+}
+
+.b-quote::after {
+  content: '”';
+  color: var(--accent);
+}
+
+.b-callout {
+  display: flex;
+  gap: 1rem;
+  padding: 1.25rem 1.5rem;
+  border: 0.5px solid color-mix(in srgb, var(--fg) 14%, transparent);
+  border-radius: 6px;
+  background: var(--bg-soft);
+}
+
+.b-callout__icon {
+  color: var(--accent);
+}
+
+.b-image {
+  grid-column: wide;
+  margin-block: clamp(1.5rem, 4vw, 3rem);
+}
+
+.b-image__frame {
+  overflow: clip;
+  border-radius: 4px;
+  background: var(--bg-soft);
+}
+
+.b-image img {
+  width: 100%;
+  height: auto;
+}
+
+.b-image figcaption {
+  margin-top: 0.85rem;
+  text-transform: none;
+  letter-spacing: 0.01em;
+}
+
+.b-code {
+  grid-column: wide;
+  margin-block: 1rem;
+  padding: clamp(1.25rem, 3vw, 2rem);
+  overflow-x: auto;
+  border-radius: 6px;
+  background: var(--bg-soft);
+  font-family: ui-monospace, 'SF Mono', Menlo, monospace;
+  font-size: 0.85rem;
+  line-height: 1.6;
+}
+
+.b-code code {
+  padding: 0;
+  background: none;
+  font-size: inherit;
+}
+
+.b-divider {
+  height: 0;
+  margin-block: clamp(2rem, 5vw, 3.5rem) 0;
+  border: 0;
+  border-top: 0.5px solid color-mix(in srgb, var(--fg) 14%, transparent);
+}

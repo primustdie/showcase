@@ -1,0 +1,8 @@
+.page-transition {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: var(--fg);
+  pointer-events: none;
+  will-change: transform;
+}

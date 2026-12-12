@@ -1,0 +1,90 @@
+.toolkit {
+  padding-bottom: var(--section-space);
+}
+
+/* Full-bleed grid with hairline borders: 0.5px renders as a true hairline on
+   high-density screens and rounds up to 1px elsewhere. */
+.toolkit {
+  --hairline: 0.5px solid color-mix(in srgb, var(--fg) 7%, transparent);
+}
+
+.toolkit__grid {
+  --cols: 3;
+  display: grid;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  border-top: var(--hairline);
+}
+
+.toolkit__cell {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-rows: 1fr auto;
+  gap: 1rem;
+  aspect-ratio: 4 / 3;
+  padding: clamp(1rem, 2vw, 1.75rem) var(--gutter);
+  border-bottom: var(--hairline);
+  border-right: var(--hairline);
+  background: var(--bg);
+  color: var(--fg);
+  transition:
+    background-color 0.45s cubic-bezier(0.19, 1, 0.22, 1),
+    color 0.45s cubic-bezier(0.19, 1, 0.22, 1);
+}
+
+.toolkit__icon {
+  width: clamp(3rem, 5.5vw, 6rem);
+  height: clamp(3rem, 5.5vw, 6rem);
+  fill: currentColor;
+  transition: color 0.45s cubic-bezier(0.19, 1, 0.22, 1);
+}
+
+.toolkit__cat {
+  align-self: start;
+  color: inherit;
+  opacity: 0.6;
+}
+
+.toolkit__name {
+  grid-column: 1 / -1;
+  align-self: end;
+  font-size: clamp(1.25rem, 1rem + 1vw, 2rem);
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+
+/* No border on the screen edge: last cell in each row. */
+.toolkit__cell:nth-child(3n) {
+  border-right: 0;
+}
+
+/* Hover: the cell flips to the opposite colours; the logo turns orange. */
+@media (hover: hover) {
+  .toolkit__cell:hover {
+    background: var(--fg);
+    color: var(--bg);
+  }
+  .toolkit__cell:hover .toolkit__icon {
+    color: var(--accent);
+  }
+}
+
+@media (max-width: 600px) {
+  .toolkit__grid {
+    --cols: 2;
+  }
+  .toolkit__cell:nth-child(3n) {
+    border-right: var(--hairline);
+  }
+  .toolkit__cell:nth-child(2n) {
+    border-right: 0;
+  }
+  .toolkit__cell {
+    aspect-ratio: 1;
+  }
+  /* Smaller labels so long ones ("Productivity") fit beside the icon. */
+  .toolkit__cat {
+    font-size: 0.6875rem;
+    letter-spacing: 0.04em;
+  }
+}

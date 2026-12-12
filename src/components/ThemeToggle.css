@@ -1,0 +1,22 @@
+.theme-toggle {
+  display: inline-grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  margin-block: -0.4rem;
+}
+
+/* Half-filled circle that turns over between themes. */
+.theme-toggle__icon {
+  display: block;
+  width: 0.9rem;
+  height: 0.9rem;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+  background: linear-gradient(90deg, currentColor 50%, transparent 50%);
+  transition: transform 0.6s cubic-bezier(0.76, 0, 0.24, 1);
+}
+
+.theme-toggle__icon[data-theme='light'] {
+  transform: rotate(180deg);
+}
