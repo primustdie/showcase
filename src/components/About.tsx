@@ -39,6 +39,29 @@ export function About({ profile }: { profile: Profile }) {
             scrollTrigger: { trigger: '.about__portrait', start: 'top bottom', end: 'bottom top', scrub: true },
           },
         )
+
+        // Zoom: the photo slowly scales up inside its frame while scrolling.
+        gsap.fromTo(
+          '.about__portrait img',
+          { scale: 1 },
+          {
+            scale: 1.25,
+            ease: 'none',
+            scrollTrigger: { trigger: '.about__portrait', start: 'top bottom', end: 'bottom top', scrub: 0.6 },
+          },
+        )
+
+        // Colour: black & white while it comes into view, then the colour
+        // returns as you scroll on past it (reverses when scrolling back up).
+        gsap.fromTo(
+          '.about__portrait img',
+          { filter: 'grayscale(1) contrast(1.05)' },
+          {
+            filter: 'grayscale(0) contrast(1)',
+            ease: 'none',
+            scrollTrigger: { trigger: '.about__portrait', start: 'top 45%', end: 'bottom 35%', scrub: 0.6 },
+          },
+        )
       })
     },
     { scope: ref },

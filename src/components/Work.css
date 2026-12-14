@@ -61,18 +61,32 @@
   background: var(--bg-soft);
 }
 
-/* Wider than its frame so it can drift sideways without showing edges. */
-.work__media img {
+/* Back layer: black & white, slightly blurred fill, dimmed so the colour cover in front stands
+   out. Wider than its frame so it can drift sideways (parallax) without
+   showing edges. */
+.work__bg {
   position: absolute;
   inset: 0 -8%;
   width: 116%;
   max-width: none; /* override the global img reset so it can overflow the frame */
   height: 100%;
   object-fit: cover;
-  transition:
-    scale 1s cubic-bezier(0.19, 1, 0.22, 1),
-    filter 0.8s;
+  filter: grayscale(1) contrast(1.05) brightness(0.8) blur(6px);
+  scale: 1.05; /* hides the blur's soft rim at the frame edges */
   will-change: transform;
+}
+
+/* Front layer: the whole cover, scaled down to fit inside the card with a
+   margin, at its original proportions. */
+.work__fg {
+  position: absolute;
+  inset: 9%;
+  width: 82%;
+  height: 82%;
+  max-width: none;
+  object-fit: contain;
+  filter: drop-shadow(0 18px 30px rgb(0 0 0 / 0.35));
+  transition: scale 1s cubic-bezier(0.19, 1, 0.22, 1);
 }
 
 .work__meta {
@@ -116,9 +130,8 @@
 }
 
 @media (hover: hover) {
-  .work__link:hover .work__media img {
+  .work__link:hover .work__fg {
     scale: 1.04;
-    filter: grayscale(0.5) brightness(0.9);
   }
   .work__link:hover .work__title {
     color: var(--accent);

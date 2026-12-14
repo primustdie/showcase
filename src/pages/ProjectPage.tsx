@@ -41,13 +41,6 @@ function ProjectView({ project }: { project: Project }) {
           .from('.project__cover-frame', { clipPath: 'inset(18% 6% 0% 6%)', duration: 1.6 }, 0.3)
           .from('.project__cover img', { scale: 1.25, duration: 1.8 }, 0.3)
 
-        // Cover drifts slower than the page.
-        gsap.to('.project__cover img', {
-          yPercent: 12,
-          ease: 'none',
-          scrollTrigger: { trigger: '.project__cover', start: 'top top', end: 'bottom top', scrub: true },
-        })
-
         // Content blocks rise in as they enter.
         gsap.utils.toArray<HTMLElement>('.blocks > *').forEach((el) => {
           gsap.from(el, {
@@ -127,7 +120,14 @@ function ProjectView({ project }: { project: Project }) {
 
         <figure className="project__cover">
           <div className="project__cover-frame">
-            <img src={project.cover} alt={`${project.title} cover`} width={1200} height={800} decoding="async" fetchPriority="high" />
+            <img
+              src={project.cover}
+              alt={`${project.title} cover`}
+              width={project.coverSize?.width ?? 1200}
+              height={project.coverSize?.height ?? 800}
+              decoding="async"
+              fetchPriority="high"
+            />
           </div>
         </figure>
 

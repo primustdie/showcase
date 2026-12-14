@@ -55,7 +55,7 @@ export function Hero({ profile }: { profile: Profile }) {
             {(profile.cvUrl || profile.available) && (
               <div className="hero__actions">
                 {profile.cvUrl && (
-                  <a href={profile.cvUrl} download className="hero__cv">
+                  <a href={profile.cvUrl} download={`${profile.name} CV.pdf`} className="hero__cv">
                     <span className="hero__cv-label">Grab my CV</span>
                     <svg className="hero__cv-icon" viewBox="0 0 16 16" aria-hidden>
                       <path d="M8 2v9m0 0L4.5 7.5M8 11l3.5-3.5M3 14h10" />

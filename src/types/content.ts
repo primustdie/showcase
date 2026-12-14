@@ -39,6 +39,7 @@ export interface Project {
   role: string
   tags: string[]
   cover: string
+  coverSize?: { width: number; height: number } // real pixel size, so the page reserves the right space
   liveUrl?: string
   repoUrl?: string
   featured: boolean

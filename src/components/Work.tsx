@@ -1,5 +1,5 @@
 import { useRef } from 'react'
-import { gsap, MOTION_OK, useGSAP } from '../lib/gsap'
+import { gsap, MOTION_OK, ScrollTrigger, useGSAP } from '../lib/gsap'
 import type { Project } from '../types/content'
 import { TLink } from './TLink'
 import './Work.css'
@@ -87,9 +87,46 @@ export function Work({ projects }: { projects: Project[] }) {
           },
         )
 
+        // Wind: cards lean against the direction they travel, anchored at the
+        // bottom, harder the faster the strip moves, then spring back upright.
+        // Measured from what's on screen (track + glide), so it follows the
+        // smoothed motion rather than raw wheel input.
+        const links = gsap.utils.toArray<HTMLElement>('.work__link', section)
+        gsap.set(links, { transformOrigin: '50% 100%' })
+        const lean = gsap.quickTo(links, 'skewX', { duration: 0.6, ease: 'power3.out' })
+        const MAX_SKEW = 12 // degrees
+        const SKEW_PER_PX_S = 0.0065 // degrees per px/s of strip speed
+        let lastX = 0
+        let lastT = 0
+        const wind = (time: number) => {
+          const x = (gsap.getProperty(track, 'x') as number) + (gsap.getProperty(rail, 'x') as number)
+          const dt = time - lastT
+          if (lastT && dt > 0) {
+            const speed = (x - lastX) / dt // px per second; negative = moving left
+            lean(gsap.utils.clamp(-MAX_SKEW, MAX_SKEW, speed * SKEW_PER_PX_S))
+          }
+          lastX = x
+          lastT = time
+        }
+        // Only measure while the section (lead-in to lead-out) is on screen.
+        ScrollTrigger.create({
+          trigger: section,
+          start: 'top bottom',
+          end: () => scroll.scrollTrigger!.end + window.innerHeight,
+          onToggle: (self) => {
+            if (self.isActive) {
+              lastT = 0
+              gsap.ticker.add(wind)
+            } else {
+              gsap.ticker.remove(wind)
+              lean(0)
+            }
+          },
+        })
+
         // Inside each card the image drifts against the scroll direction.
         gsap.utils.toArray<HTMLElement>('.work__panel').forEach((panel) => {
-          const img = panel.querySelector('.work__media img')
+          const img = panel.querySelector('.work__bg')
           if (!img) return
           gsap.fromTo(
             img,
@@ -102,7 +139,10 @@ export function Work({ projects }: { projects: Project[] }) {
           )
         })
 
-        return () => section.classList.remove('is-pinned')
+        return () => {
+          gsap.ticker.remove(wind)
+          section.classList.remove('is-pinned')
+        }
       })
     },
     { scope: ref, dependencies: [projects.length] },
@@ -129,7 +169,18 @@ export function Work({ projects }: { projects: Project[] }) {
                 aria-label={`${project.title}: ${project.summary}`}
               >
                 <figure className="work__media">
-                  <img src={project.cover} alt="" width={1200} height={800} loading="lazy" decoding="async" />
+                  {/* Back layer: the cover, enlarged and blurred to fill the card. */}
+                  <img className="work__bg" src={project.cover} alt="" loading="lazy" decoding="async" />
+                  {/* Front layer: the whole cover at its own proportions, never cropped. */}
+                  <img
+                    className="work__fg"
+                    src={project.cover}
+                    alt=""
+                    width={project.coverSize?.width ?? 1200}
+                    height={project.coverSize?.height ?? 800}
+                    loading="lazy"
+                    decoding="async"
+                  />
                 </figure>
                 <div className="work__meta">
                   <span className="work__index label">{pad(i + 1)}</span>

@@ -60,29 +60,22 @@
   gap: 0.25rem 1.25rem;
 }
 
-/* Full-bleed cover */
+/* Full-width cover, shown whole at its own proportions (never cropped). */
 .project__cover {
   margin: 0;
 }
 
 .project__cover-frame {
-  position: relative;
-  aspect-ratio: 16 / 9;
-  max-height: 92svh;
-  width: 100%;
-  overflow: clip;
+  overflow: clip; /* only matters during the entrance zoom */
   clip-path: inset(0 0 0 0);
   background: var(--bg-soft);
 }
 
 .project__cover img {
-  position: absolute;
-  inset: -6% 0 auto;
+  display: block;
   width: 100%;
   max-width: none;
-  height: 112%;
-  object-fit: cover;
-  will-change: transform;
+  height: auto;
 }
 
 .project__body {
@@ -135,8 +128,5 @@
 @media (max-width: 860px) {
   .project__intro {
     grid-template-columns: 1fr;
-  }
-  .project__cover-frame {
-    aspect-ratio: 4 / 3;
   }
 }

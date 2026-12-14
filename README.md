@@ -14,7 +14,7 @@ A lightweight single-page site with Awwwards-style motion: smooth scrolling, a c
 | Routing | [wouter](https://github.com/molefrog/wouter) (~2 KB) |
 | Icons | [simple-icons](https://simpleicons.org) (CC0, tree-shaken) |
 | Fonts | Self-hosted via Fontsource: Inter Tight, Instrument Serif, Anton |
-| Content | Dummy data for now; Notion later (see [Content](#content)) |
+| Content | Notion, synced at build time (see [Content](#content)) |
 | Lint | oxlint |
 
 ## Getting started
@@ -27,7 +27,8 @@ bun run dev       # http://localhost:5173
 | Script | What it does |
 |---|---|
 | `bun run dev` | Start the dev server |
-| `bun run build` | Type-check and build to `dist/` |
+| `bun run sync` | Pull content from Notion |
+| `bun run build` | Sync, type-check and build to `dist/` |
 | `bun run preview` | Serve the production build locally |
 | `bun run lint` | Lint with oxlint |
 
@@ -46,7 +47,7 @@ src/
 ├── pages/                # HomePage, ProjectPage (lazy), NotFoundPage
 ├── components/           # one component + CSS file per section
 │   └── blocks/           # renderer for project case-study content
-├── data/dummy.ts         # ← all placeholder content lives here
+├── data/                 # dummy.ts (fallback, skills, tools), notion.json (generated)
 ├── lib/
 │   ├── content.ts        # data access: the only module components read content from
 │   ├── gsap.ts           # GSAP setup, shared eases, media queries
@@ -61,19 +62,44 @@ src/
 
 ## Content
 
-All text and data come from `src/data/dummy.ts`, accessed through `src/lib/content.ts`:
+Profile, projects and experience come from **Notion**. Skills (marquee) and tools (Toolkit) live in `src/data/dummy.ts`.
 
-| Data | Used for |
+### Notion setup
+
+The root page holds three inline databases, found by title:
+
+| Database | Columns used |
 |---|---|
-| `profile` | Name, roles, intro text, location and timezone (`Asia/Makassar`, shown as WITA), email, socials, CV link |
-| `projects` | Selected Work (`featured: true`), All projects, and each `/work/:slug` page |
-| `experiences` | Experience section |
-| `skills` | Marquee (TypeScript, Rust, Python) |
-| `tools` | Toolkit grid |
+| **Information** (one row) | `Username`, `Job`, `Hero Text 1`, `Hero Text 2`, `About Text`, `Status` ("Open to Work" shows the badge), `CV` (file), `Profile Picture` (file), `github_url`, `instagram_url`, `x_url`, `facebook_url`; optional `Email`, `Location`, `linkedin_url` |
+| **Projects** | `name`, `description`, `Role`, `client`, `tech`, `cover` (file), `deploy_url`, `github_repository`, `start_date`, `status` ("Not started" rows are hidden); optional `featured` (checkbox) and `slug` |
+| **Experience** | `Name` (position), `Company`, `Description`, `Date` (an end date in the future shows "Now") |
 
-### Project case studies
+Column names are matched ignoring case, spaces and underscores.
 
-A project's page content (`content`) is a list of **blocks**, a simplified version of Notion's block model, defined in `src/types/blocks.ts`. The supported blocks are heading, paragraph, list, quote, callout, image, code and divider. Text supports bold, italic, inline code and links.
+- **Project pages:** whatever you write inside a project's Notion page becomes its case study at `/work/:slug`. Supported blocks are headings, paragraphs, bulleted and numbered lists, quotes, callouts, images, code and dividers.
+- **Featured projects:** Selected Work shows the projects with `featured` ticked. Without that column it shows the 3 newest.
+- **Missing values:** any field missing in Notion falls back to `src/data/dummy.ts`.
+
+### Syncing
+
+```bash
+bun run sync      # pull from Notion (also runs automatically before `bun run build`)
+```
+
+`.env` (git-ignored) must contain:
+
+```bash
+NOTION_API_KEY=ntn_...        # integration secret (read-only), never prefixed with VITE_
+NOTION_ROOT_PAGE=https://...  # link to the root page
+```
+
+The sync script `scripts/notion-sync.ts` does three things:
+
+- Writes the content to `src/data/notion.json`.
+- Downloads images as resized WebP files, plus the CV, into `public/notion/`. Notion's file links expire, so the site can't link to them directly.
+- Removes files that are no longer used.
+
+Both outputs are git-ignored. Without the key, the sync is skipped and the site uses the dummy data. On a hosting provider, set the same two variables as environment variables so the build can sync.
 
 ### Icons
 
@@ -84,16 +110,6 @@ Icons come from simple-icons. To add one:
 3. Use its key in the data.
 
 VS Code and RustRover aren't in simple-icons, so they use stand-in icons.
-
-### Moving to Notion
-
-The plan is a **build-time** fetch, so the Notion API key is never shipped to the browser:
-
-1. Put the key in `.env` as `NOTION_API_KEY`. It is git-ignored. Do **not** use a `VITE_` prefix, because Vite exposes those variables to client code.
-2. A script run before `vite build` queries the Notion databases. It maps the results to the types in `src/types/` and maps each project's page (`notionPageId`) to `Block[]`.
-3. Point `src/lib/content.ts` at the generated data. Components don't change.
-
-Notion image URLs expire, so download images during the build instead of linking to them.
 
 ## Theming
 
@@ -119,6 +135,6 @@ The output is a static site in `dist/`. Because routing is client-side, the host
 
 ## To do
 
-- [ ] Add the real CV at `public/cv.pdf`
-- [ ] Replace the placeholder profile, projects, experience and images
-- [ ] Notion build-time fetch
+- [ ] Add an `Email` column to Information (Contact still shows the placeholder email)
+- [ ] Add a `featured` checkbox to Projects to choose the Selected Work projects
+- [ ] Add covers to projects that have none (they show placeholder photos)
