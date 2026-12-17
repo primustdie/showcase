@@ -3,6 +3,7 @@ title: Financare
 order: 1
 published: true
 featured: true
+cover: /media/financare.webp
 description: Personal money manager for tracking your finance
 year: 2026
 client: Personal Development
@@ -11,22 +12,22 @@ tags:
   - React Native
   - Express Js
   - Svelte
-cover: /media/financare.webp
 liveUrl: https://financareapp.vercel.app/
 repoUrl: https://github.com/primustdie/financare
 ---
-
 ## Overview
 
 Financare is a personal money manager I designed and built end to end. It tracks accounts, records income, expenses and transfers, and plans recurring or one-time payments with reminders before they are due. It ships as a mobile app for iOS and Android and as a web app, both running on the same API.
 
 ## The challenge
 
-**[Why you built it: e.g. what was missing in the finance apps you tried before.]**
+**\[Why you built it: e.g. what was missing in the finance apps you tried before.\]**
 
 - Keep bank accounts, e-wallets and cash in one place
 - Never miss a recurring payment
 - Give the same experience on a phone and in the browser
+
+![](/media/screenshot-2026-12-17-at-12-00-46.png)
 
 ## Approach
 
@@ -54,10 +55,10 @@ Recurring plans (optionally recorded automatically) and one-time plans, with rem
 
 A summary of any period compared with the previous one, spending by category, and a monthly income and expense trend.
 
-**[Screenshot: statistics screen]**
+**\[Screenshot: statistics screen\]**
 
 ## Outcome
 
-Financare is in active development. **[Current status: what is live today and what comes next.]**
+Financare is in active development. **\[Current status: what is live today and what comes next.\]**
 
-- **[A result or number, e.g. how long you have used it to track your own money]**
+- **\[A result or number, e.g. how long you have used it to track your own money\]**
