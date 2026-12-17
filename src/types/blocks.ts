@@ -1,9 +1,7 @@
-// Page content as a list of blocks: a simplified version of Notion's block
-// model. Today the blocks are written by hand in src/data/dummy.ts; later a
-// build-time script will map each project's Notion page to this same shape,
-// so the project page renders Notion content without changes.
+// Page content as a list of blocks. scripts/content-plugin.ts turns each
+// project's Markdown into this shape, and components/blocks renders it.
 
-// A run of text with optional formatting (Notion "rich text").
+// A run of text with optional formatting (bold, italic, code, link).
 export interface RichText {
   text: string
   href?: string
@@ -13,7 +11,7 @@ export interface RichText {
 }
 
 interface BlockBase {
-  id: string // Notion block id later
+  id: string
 }
 
 export type Block = BlockBase &

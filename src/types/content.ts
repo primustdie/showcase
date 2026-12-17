@@ -1,7 +1,7 @@
 import type { Block } from './blocks'
 
-// Content models. Field names mirror the planned Notion database properties,
-// so swapping dummy data for Notion data later won't touch the components.
+// Content models. scripts/content-plugin.ts fills them from the files in
+// content/, so the components don't depend on where the content is edited.
 
 export type SocialPlatform = 'github' | 'linkedin' | 'instagram' | 'dribbble' | 'x' | 'email'
 
@@ -24,7 +24,7 @@ export interface Profile {
   email: string
   avatar?: string
   available: boolean
-  cvUrl?: string // e.g. "/cv.pdf" (file in public/); shows a Download CV button in the hero
+  cvUrl?: string // shows the "Grab my CV" button in the hero
   socials: SocialLink[]
 }
 
@@ -44,7 +44,6 @@ export interface Project {
   repoUrl?: string
   featured: boolean
   order: number
-  notionPageId?: string // source page once content comes from Notion
   content: Block[] // the case study shown on /work/:slug
 }
 
@@ -73,4 +72,11 @@ export interface Tool {
   icon: string // key in src/lib/icons.ts
   category: ToolCategory
   order: number
+}
+
+// Everything that comes from content/.
+export interface SiteContent {
+  profile: Profile
+  projects: Project[]
+  experiences: Experience[]
 }

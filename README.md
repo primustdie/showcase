@@ -14,7 +14,7 @@ A lightweight single-page site with Awwwards-style motion: smooth scrolling, a c
 | Routing | [wouter](https://github.com/molefrog/wouter) (~2 KB) |
 | Icons | [simple-icons](https://simpleicons.org) (CC0, tree-shaken) |
 | Fonts | Self-hosted via Fontsource: Inter Tight, Instrument Serif, Anton |
-| Content | Notion, synced at build time (see [Content](#content)) |
+| Content | Markdown and YAML files in `content/`, edited with [Pages CMS](https://pagescms.org) (see [Content](#content)) |
 | Lint | oxlint |
 
 ## Getting started
@@ -27,8 +27,7 @@ bun run dev       # http://localhost:5173
 | Script | What it does |
 |---|---|
 | `bun run dev` | Start the dev server |
-| `bun run sync` | Pull content from Notion |
-| `bun run build` | Sync, type-check and build to `dist/` |
+| `bun run build` | Type-check and build to `dist/` |
 | `bun run preview` | Serve the production build locally |
 | `bun run lint` | Lint with oxlint |
 
@@ -47,7 +46,7 @@ src/
 ├── pages/                # HomePage, ProjectPage (lazy), NotFoundPage
 ├── components/           # one component + CSS file per section
 │   └── blocks/           # renderer for project case-study content
-├── data/                 # dummy.ts (fallback, skills, tools), notion.json (generated)
+├── data/toolkit.ts       # skills (marquee) and tools (Toolkit)
 ├── lib/
 │   ├── content.ts        # data access: the only module components read content from
 │   ├── gsap.ts           # GSAP setup, shared eases, media queries
@@ -62,44 +61,34 @@ src/
 
 ## Content
 
-Profile, projects and experience come from **Notion**. Skills (marquee) and tools (Toolkit) live in `src/data/dummy.ts`.
+Content is stored as files in this repo:
 
-### Notion setup
-
-The root page holds three inline databases, found by title:
-
-| Database | Columns used |
+| File | What it holds |
 |---|---|
-| **Information** (one row) | `Username`, `Job`, `Hero Text 1`, `Hero Text 2`, `About Text`, `Status` ("Open to Work" shows the badge), `CV` (file), `Profile Picture` (file), `github_url`, `instagram_url`, `x_url`, `facebook_url`; optional `Email`, `Location`, `linkedin_url` |
-| **Projects** | `name`, `description`, `Role`, `client`, `tech`, `cover` (file), `deploy_url`, `github_repository`, `start_date`, `status` ("Not started" rows are hidden); optional `featured` (checkbox) and `slug` |
-| **Experience** | `Name` (position), `Company`, `Description`, `Date` (an end date in the future shows "Now") |
+| `content/projects/*.md` | One file per project. The file name is the page address (`/work/<file name>`) and the text is the case study |
+| `content/experience.yml` | Roles, shown in the order of the file. No end date means "Now" |
+| `content/profile.yml` | Name, hero and about texts, photo, CV, email, social links |
+| `content/media/` | Images, used as `/media/name.jpg` |
+| `content/files/` | Other files (the CV), used as `/files/name.pdf` |
 
-Column names are matched ignoring case, spaces and underscores.
+Skills (marquee) and tools (Toolkit) live in `src/data/toolkit.ts`, because each one needs an icon.
 
-- **Project pages:** whatever you write inside a project's Notion page becomes its case study at `/work/:slug`. Supported blocks are headings, paragraphs, bulleted and numbered lists, quotes, callouts, images, code and dividers.
-- **Featured projects:** Selected Work shows the projects with `featured` ticked. Without that column it shows the 3 newest.
-- **Missing values:** any field missing in Notion falls back to `src/data/dummy.ts`.
+### Editing with Pages CMS
 
-### Syncing
+1. Sign in at [app.pagescms.org](https://app.pagescms.org) with GitHub.
+2. Install its GitHub App on this repository only.
+3. Open the repository. `.pages.yml` defines the forms.
 
-```bash
-bun run sync      # pull from Notion (also runs automatically before `bun run build`)
-```
+Every save is a commit to `main`, which makes the host rebuild the site. Run `git pull` before working locally.
 
-`.env` (git-ignored) must contain:
+- **Order:** projects are sorted by `order`, smallest first.
+- **Selected Work:** shows the projects with `featured` on.
+- **Hiding a project:** turn `published` off. It disappears from the site, but the file is still readable in this public repo.
+- **Case studies:** headings, paragraphs, lists, quotes, images, code blocks and dividers. A quote that starts with an emoji becomes a highlighted note. An image's title is its caption. Tables are skipped with a warning.
 
-```bash
-NOTION_API_KEY=ntn_...        # integration secret (read-only), never prefixed with VITE_
-NOTION_ROOT_PAGE=https://...  # link to the root page
-```
+### How it works
 
-The sync script `scripts/notion-sync.ts` does three things:
-
-- Writes the content to `src/data/notion.json`.
-- Downloads images as resized WebP files, plus the CV, into `public/notion/`. Notion's file links expire, so the site can't link to them directly.
-- Removes files that are no longer used.
-
-Both outputs are git-ignored. Without the key, the sync is skipped and the site uses the dummy data. On a hosting provider, set the same two variables as environment variables so the build can sync.
+`scripts/content-plugin.ts` is a Vite plugin that reads `content/` and provides it to `src/lib/content.ts`. It resizes images to WebP in `public/generated/` (git-ignored), so originals can be uploaded at any size. In dev, the page reloads when a content file changes. A missing title or image stops the build and names the file, so the live site keeps its last good version.
 
 ### Icons
 
@@ -130,11 +119,10 @@ The output is a static site in `dist/`. Because routing is client-side, the host
 | Host | Setting |
 |---|---|
 | Netlify | `public/_redirects` containing `/* /index.html 200` |
-| Vercel | `vercel.json` rewrite `{ "source": "/(.*)", "destination": "/" }` |
+| Vercel | Already set up in `vercel.json` |
 | Cloudflare Pages | Works automatically when there is no `404.html` |
 
 ## To do
 
-- [ ] Add an `Email` column to Information (Contact still shows the placeholder email)
-- [ ] Add a `featured` checkbox to Projects to choose the Selected Work projects
-- [ ] Add covers to projects that have none (they show placeholder photos)
+- [ ] Replace the [bracketed] placeholders in the case studies
+- [ ] Add a cover for Barberque (it shows a placeholder photo)

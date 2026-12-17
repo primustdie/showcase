@@ -1,0 +1,18 @@
+name: Gede Apriana
+currentRole: Software Engineer
+role: Software Engineer
+available: true
+tagline: I’ve been building for the web for 5+ years. I craft software that is fast, useful & enjoyable for the people using it.
+heroNote: I’ve worked with banks, travel brands, agencies and startups, from first idea to launch.
+bio: Frontend developer with 5+ years of experience turning ideas into polished web products. I care about motion, details, and performance, and I enjoy working where design and code meet.
+avatar: /media/portrait.webp
+cv: /files/gede-apriana-cv.pdf
+email: gedeapriana36@gmail.com
+location: Denpasar, Indonesia
+timezone: Asia/Makassar
+timezoneLabel: WITA
+socials:
+  - platform: github
+    url: https://github.com/primustdie
+  - platform: instagram
+    url: https://www.instagram.com/gdaprianaa

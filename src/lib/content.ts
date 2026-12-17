@@ -1,28 +1,12 @@
 // Single entry point for site content. Components import from here only.
 //
-// Profile, projects and experience come from Notion (src/data/notion.json,
-// written by `bun run sync`). Without that file (no Notion key) everything
-// falls back to src/data/dummy.ts. Skills and tools always come from dummy.ts.
-import * as dummy from '../data/dummy'
+// Profile, projects and experience come from the files in content/ (see
+// scripts/content-plugin.ts). Skills and tools are in src/data/toolkit.ts.
+import content from 'virtual:content'
+import { skills, tools } from '../data/toolkit'
 import type { Experience, Profile, Project, Skill, Tool } from '../types/content'
 
-interface NotionData {
-  profile: Partial<Profile>
-  projects: Project[]
-  experiences: Experience[]
-}
-
-// Glob instead of a plain import, so a missing file is not a build error.
-const notion = Object.values(
-  import.meta.glob<NotionData>('../data/notion.json', { eager: true, import: 'default' }),
-)[0]
-
-// Notion fields override the dummy profile; ones not in Notion (e.g. email,
-// timezone) keep their dummy.ts values.
-const profile: Profile = { ...dummy.profile, ...notion?.profile }
-const projects = notion?.projects.length ? notion.projects : dummy.projects
-const experiences = notion?.experiences.length ? notion.experiences : dummy.experiences
-const { skills, tools } = dummy
+const { profile, projects, experiences } = content
 
 const byOrder = <T extends { order: number }>(a: T, b: T) => a.order - b.order
 

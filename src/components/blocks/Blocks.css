@@ -167,3 +167,8 @@
   border: 0;
   border-top: 0.5px solid color-mix(in srgb, var(--fg) 14%, transparent);
 }
+
+/* Keep line breaks typed inside a paragraph, list item or quote. */
+.blocks :is(p, li, blockquote) {
+  white-space: pre-line;
+}

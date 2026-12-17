@@ -1,0 +1,194 @@
+# Pages CMS (https://app.pagescms.org): the forms for editing content/.
+# Field names must match scripts/content-plugin.ts.
+media:
+  - name: media
+    label: Images
+    input: content/media
+    output: /media
+    extensions: [jpg, jpeg, png, webp, gif, svg]
+    rename: safe
+  - name: files
+    label: Files
+    input: content/files
+    output: /files
+    extensions: [pdf]
+    rename: safe
+
+# Commits use your GitHub login by default. Don't set commit.identity to "user":
+# it would put your email address in the public commit history.
+settings:
+  # Keep anything in a file that isn't a field below.
+  content:
+    merge: true
+
+content:
+  - name: projects
+    label: Projects
+    type: collection
+    path: content/projects
+    filename: '{primary}.md' # also the page address: /work/<file name>
+    subfolders: false
+    view:
+      fields: [title, order, featured, published, year]
+      primary: title
+      sort: [order, title, year]
+      search: [title]
+      default:
+        sort: order
+        order: asc
+    fields:
+      - name: title
+        label: Title
+        type: string
+        required: true
+      - name: order
+        label: Order
+        description: Smallest number first.
+        type: number
+      - name: published
+        label: Published
+        description: Turn off to hide the project from the site.
+        type: boolean
+        default: true
+      - name: featured
+        label: Featured
+        description: Show in Selected Work.
+        type: boolean
+        default: false
+      - name: cover
+        label: Cover
+        type: image
+        options:
+          media: media
+      - name: description
+        label: Short description
+        type: text
+      - name: year
+        label: Year
+        type: number
+      - name: client
+        label: Client
+        type: string
+      - name: role
+        label: Your role
+        type: string
+      - name: tags
+        label: Tech
+        type: string
+        list: true
+      - name: liveUrl
+        label: Live site URL
+        type: string
+      - name: repoUrl
+        label: GitHub URL
+        type: string
+      - name: body
+        label: Case study
+        description: Start a quote with an emoji (for example 💡) to make it a highlighted note.
+        type: rich-text
+        options:
+          media: media
+
+  - name: experience
+    label: Experience
+    type: file
+    path: content/experience.yml
+    operations: false
+    list: true
+    fields:
+      - name: position
+        label: Position
+        type: string
+        required: true
+      - name: company
+        label: Company
+        type: string
+        required: true
+      - name: startDate
+        label: Start date
+        type: date
+        required: true
+      - name: endDate
+        label: End date
+        description: Leave empty for your current job. The site shows "Now".
+        type: date
+        default: ''
+      - name: description
+        label: Description
+        type: text
+
+  - name: profile
+    label: Profile
+    type: file
+    path: content/profile.yml
+    operations: false
+    fields:
+      - name: name
+        label: Name
+        type: string
+        required: true
+      - name: currentRole
+        label: Role in the hero
+        type: string
+        required: true
+      - name: role
+        label: Role
+        type: string
+        required: true
+      - name: available
+        label: Open to work
+        type: boolean
+        default: true
+      - name: tagline
+        label: Hero text 1
+        type: text
+        required: true
+      - name: heroNote
+        label: Hero text 2
+        type: text
+        required: true
+      - name: bio
+        label: About text
+        type: text
+        required: true
+      - name: avatar
+        label: Photo
+        type: image
+        options:
+          media: media
+      - name: cv
+        label: CV (PDF)
+        type: file
+        options:
+          media: files
+      - name: email
+        label: Email
+        type: string
+        required: true
+      - name: location
+        label: Location
+        type: string
+        required: true
+      - name: timezone
+        label: Time zone
+        description: A name like Asia/Makassar.
+        type: string
+        required: true
+      - name: timezoneLabel
+        label: Time zone label
+        type: string
+      - name: socials
+        label: Social links
+        type: object
+        list: true
+        fields:
+          - name: platform
+            label: Platform
+            type: select
+            required: true
+            options:
+              values: [github, linkedin, instagram, x, dribbble]
+          - name: url
+            label: URL
+            type: string
+            required: true

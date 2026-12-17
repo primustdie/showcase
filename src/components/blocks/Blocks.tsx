@@ -1,7 +1,7 @@
 import type { Block, RichText } from '../../types/blocks'
 import './Blocks.css'
 
-// Renders page content blocks (see types/blocks.ts). Notion-compatible shape.
+// Renders page content blocks (see types/blocks.ts).
 
 function Text({ value }: { value: RichText[] }) {
   return (
